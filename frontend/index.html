@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure RAG Analytics | Chat</title>
+    <!-- AlpineJS for lightweight reactivity without heavy frameworks -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container" x-data="ragApp()">
+        <!-- Header -->
+        <header class="glass-header">
+            <div>
+                <h1>Azure AI RAG</h1>
+                <p>Chat with your financial documents</p>
+            </div>
+            
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <input type="file" id="fileInput" accept=".pdf" class="hidden" @change="handleFileUpload">
+                <label for="fileInput" class="upload-btn" :class="{ 'loading': isUploading }">
+                    <span x-show="!isUploading" x-text="uploadedFileName || 'Upload Annual Report (PDF)'"></span>
+                    <span x-show="isUploading">Indexing Document...</span>
+                </label>
+            </div>
+        </header>
+
+        <!-- Main Chat Area -->
+        <main class="chat-container">
+            <div class="chat-messages" id="chatBox">
+                <template x-for="(msg, index) in messages" :key="index">
+                    <div class="message-wrapper" :class="msg.role">
+                        <div class="avatar" x-text="msg.role === 'user' ? 'U' : 'AI'"></div>
+                        <div class="message-content">
+                            <p x-html="msg.text"></p>
+                        </div>
+                    </div>
+                </template>
+                
+                <!-- Typing indicator -->
+                <div class="message-wrapper ai" x-show="isTyping">
+                    <div class="avatar">AI</div>
+                    <div class="message-content typing">
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Input Area -->
+        <footer class="input-area glass-footer">
+            <form @submit.prevent="sendMessage" class="input-group">
+                <input 
+                    type="text" 
+                    x-model="currentQuery" 
+                    placeholder="Ask about tables, numerical data, or context..." 
+                    :disabled="!uploadedFileName || isTyping"
+                    class="glass-input"
+                >
+                <button type="submit" class="send-btn" :disabled="!currentQuery.trim() || isTyping || !uploadedFileName">
+                    Send
+                </button>
+            </form>
+            <p class="status-tip" x-show="!uploadedFileName">Please upload a document to begin querying.</p>
+        </footer>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
